@@ -30,39 +30,9 @@ $$(".aula").forEach(a=>link(a,`Olá! Vi a grade no site da Bravus Combat e quero
 $$(".filtros button").forEach(b=>b.onclick=()=>{$$(".filtros button").forEach(x=>x.setAttribute("aria-pressed",x==b));const f=b.dataset.f;
 $$(".dia li[data-a]").forEach(l=>{const a=l.dataset.a,ok=!f||(f=="Kids"?a.includes(K):a==f);l.classList.toggle("fora",!ok);$("a",l).tabIndex=ok?0:-1})});
 
-/* três golpes: cada um acende uma peça do brasão e carimba na parede um pedaço da próxima aula */
-const LUTAS={[M]:{t:"Socos, chutes, joelhadas e cotoveladas. É a luta com mais horários na semana.",g:[["Jab",[260,214]],["Direto",[260,284]],["Chute",[320,470]]]},
-[X]:{t:"Soco, esquiva e jogo de pernas. Terça e quinta, cedo e à noite.",g:[["Jab",[260,214]],["Direto",[260,284]],["Gancho",[196,360]]]},
-[J]:{t:"Luta de chão, com quimono. Aqui o golpe é outro: dê o nó na faixa.",g:[["Passe a faixa"],["Cruze"],["Aperte o nó"]]}};
-const saco=$("#saco"),pend=$("#pendulo"),alvo=$("#alvo"),imp$=$("#impacto"),dica=$("#dica"),L=$$(".linha"),fecha=$(".fecha");
-let luta=M,n=0,vez=0,ang=0,vel=0,rodando=0,lado=1;
-const proximas=l=>{const{d,m,f,a:ano}=agora(),r=[],base=Date.parse(`${ano}-${f}T12:00Z`);for(let i=0;i<8;i++){const k=(d+i)%7;if(FERIADO.includes(new Date(base+i*864e5).toISOString().slice(5,10)))continue;for(const a of GRADE[k]||[])if(a&&a[1]==l&&(i>0||a[0]*60>m)&&!(i==7&&a[0]*60>m))r.push({i,d:k,h:hm(a[0]*60)})}return r};
-const troca=(e,t)=>{e.textContent=t};
-function pinta(){saco.setAttribute("class",`saco h${n}${n>0?" h1":""}${n>1?" h2":""}${luta==J?" bjj":""}`);
-const g=LUTAS[luta].g[n];troca(dica,g?`${n+1}. ${g[0]}`:luta==J?"Nó dado. Agora é no tatame.":"Agora venha bater no de verdade.");
-troca($("#outro"),luta==J?"Quer outro horário? Toque na faixa.":"Quer outro horário? Bata de novo.");troca($("#sacoNome"),luta==J?"Dar o nó na faixa":"Bater no saco");if(g&&g[1])alvo.style.transform=`translate(${g[1][0]}px,${g[1][1]}px)`}
-function reinicia(l){luta=l;n=0;vez=0;troca($("#sobre"),LUTAS[l].t);L.forEach(x=>{x.classList.remove("on");$("b",x).textContent=""});fecha.classList.remove("on");$$(".lutas button").forEach(b=>b.setAttribute("aria-pressed",b.dataset.l==l));pinta()}
-const bate=e=>{e.classList.remove("on");void e.offsetWidth;e.classList.add("on")};
-function gira(t0){let u=t0;rodando=1;const q=t=>{const dt=Math.min(.032,(t-u)/1000);u=t;for(let i=0;i<2;i++){vel+=(-34*Math.sin(ang)-1.9*vel)*dt/2;ang+=vel*dt/2}
-pend.setAttribute("transform",`rotate(${(ang*57.3).toFixed(2)} 260 26)`);if(Math.abs(ang)+Math.abs(vel)>.004)requestAnimationFrame(q);else{ang=vel=0;pend.setAttribute("transform","rotate(0 260 26)");rodando=0}};requestAnimationFrame(q)}
-const empurra=v=>{if(calmo)return;vel=Math.max(-2.6,Math.min(2.6,vel+v));if(!rodando)gira(performance.now())};
-saco.onclick=e=>{const s=$("svg",saco),r=s.getBoundingClientRect(),esc=Math.min(r.width/520,r.height/620),ox=r.left+(r.width-520*esc)/2,oy=r.top+(r.height-620*esc)/2;
-let x,y;const g=LUTAS[luta].g[Math.min(n,2)];if(e.detail){x=(e.clientX-ox)/esc;y=(e.clientY-oy)/esc}else{[x,y]=g[1]||[260,290];x+=(lado*=-1)*20}
-if(luta==J){x=260;y=290}
-if(!calmo){const forca=.7+.5*Math.min(1,Math.max(0,y/560));if(luta!=J)empurra(x<258?-2.1*forca:2.1*forca);
-if(luta!=J)imp$.animate([{opacity:1,transform:`translate(${x}px,${y}px) scale(.35)`},{opacity:1,transform:`translate(${x}px,${y}px) scale(1.05)`,offset:.55},{opacity:0,transform:`translate(${x}px,${y}px) scale(1.1)`}],{duration:150});
-s.animate([{transform:"none"},{transform:"translate(0,8px)"},{transform:"translate(-4px,-4px)"},{transform:"none"}],{duration:150})}
-if(n<3)n++;else vez++;
-const P=proximas(luta),p=P[vez%P.length];
-if(n==1)troca($("#m1"),luta.toUpperCase());
-if(n>1){troca($("#m2p"),p.i==0?"começo":p.i==1?"começo":p.d==6?"começo no":"começo na");troca($("#m2"),(p.i==0?"hoje":p.i==1?"amanhã":DIA[p.d]).toUpperCase())}
-if(n==3){troca($("#m3"),p.h);link($("#pedido"),`Olá! Dei os três golpes no site da Bravus Combat e quero treinar ${luta}. Posso ir ${p.i==0?"hoje, "+DIA[p.d]:p.i==1?"amanhã, "+DIA[p.d]:naO(p.d)}, às ${p.h}?`);fecha.classList.add("on")}
-if(vez){bate(L[1]);bate(L[2])}else bate(L[n-1]);pinta()};
-$$(".lutas button").forEach(b=>b.onclick=()=>reinicia(b.dataset.l));reinicia(M);
-
 /* entradas, barra e abertura */
 $$(".t").forEach(t=>$$("i",t).forEach((w,i)=>w.style.setProperty("--n",i)));
-const ob=new IntersectionObserver(l=>l.forEach(x=>{if(!x.isIntersecting)return;x.target.classList.add("v");ob.unobserve(x.target);if(x.target.id=="golpes")setTimeout(()=>empurra(.8),500)}),{rootMargin:"0px 0px -18% 0px"});$$("[data-v]").forEach(e=>ob.observe(e));
+const ob=new IntersectionObserver(l=>l.forEach(x=>{if(!x.isIntersecting)return;x.target.classList.add("v");ob.unobserve(x.target);}),{rootMargin:"0px 0px -18% 0px"});$$("[data-v]").forEach(e=>ob.observe(e));
 const barra=$(".barra");new IntersectionObserver(([x])=>{barra.classList.toggle("on",!x.isIntersecting);barra.inert=x.isIntersecting},{rootMargin:"-40% 0px 0px 0px"}).observe($(".topo"));
 const br=$(".logo .brasao"),am=$(".amarelo");
 if(raiz.classList.contains("intro")){// brasão nasce grande no meio da tela; a parede amarela termina no contorno dele (medidas pelo viewBox, sem depender da animação)
@@ -71,3 +41,7 @@ const v={x0:X(186.2)-a.left,x1:X(283.2)-a.left,xm:X(234.7)-a.left,y0:Y(117.3)-a.
 const s=Math.min(innerHeight*.56/(119*e),innerWidth*.62/(97*e));$(".junto").style.setProperty("--s",s);$(".junto").style.setProperty("--ty",(innerHeight/2-Y(176.8))/e+"px");
 if(scrollY>innerHeight*.5)raiz.classList.remove("intro");else setTimeout(()=>raiz.classList.remove("intro"),3500)}
 br.onclick=()=>{if(calmo||raiz.classList.contains("intro"))return;$$("polygon",br).forEach((p,i)=>p.animate([{transform:"scale(1.5)"},{transform:"none"}],{duration:120,delay:i*130,easing:"cubic-bezier(.7,0,1,.6)",fill:"backwards"}))};
+/* o que tem: os itens entram uma vez */
+;(()=>{const s=document.querySelector(".oq"),g=s&&s.querySelector(".oq__g");if(!g||!("IntersectionObserver" in window))return;s.classList.add("esp");const o=new IntersectionObserver(([e])=>{if(e.isIntersecting){o.disconnect();s.classList.remove("esp")}},{threshold:.12});o.observe(g)})();
+/* barra do topo: logo pequena depois da logo grande e menu de tela cheia no celular */
+;(()=>{const b=document.querySelector(".bx"),h=b.querySelector(".bx__h"),m=document.getElementById("bx-menu"),t=document.querySelector(".topo"),a=v=>{m.hidden=!v;h.setAttribute("aria-expanded",v);h.setAttribute("aria-label",v?"Fechar menu":"Abrir menu");document.body.style.overflow=v?"hidden":"";r()},r=()=>b.classList.toggle("on",!m.hidden||scrollY>t.offsetHeight*.6);h.addEventListener("click",()=>a(m.hidden));m.querySelectorAll("a").forEach(x=>x.addEventListener("click",()=>a(false)));addEventListener("keydown",e=>{if(e.key=="Escape"&&!m.hidden){a(false);h.focus()}});matchMedia("(min-width:901px)").addEventListener("change",e=>{if(e.matches&&!m.hidden)a(false)});addEventListener("scroll",r,{passive:true});r()})();
